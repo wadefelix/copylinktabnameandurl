@@ -4,146 +4,152 @@ var browser = chrome;
  * formats: [
  *   {"name": "format name", "format": "format pattern"}
  * ]
- */ 
-// ½«Êý¾Ý±£´æµ½local storageÖÐ
+ */
+// ï¿½ï¿½ï¿½ï¿½ï¿½Ý±ï¿½ï¿½æµ½local storageï¿½ï¿½
 function saveOptions(allData) {
-    var allformats = Array();
-    for (var i in allData) {
-        var data = allData[i];
-        var fobj = {};
-        fobj.name = data[0]
-        fobj.format = data[1]
-        allformats[i] = fobj;
-    }
-    browser.storage.local.set({
-        formats: JSON.stringify(allformats)
-    });
+  var allformats = Array();
+  for (var i in allData) {
+    var data = allData[i];
+    var fobj = {};
+    fobj.name = data[0];
+    fobj.format = data[1];
+    allformats[i] = fobj;
+  }
+  browser.storage.local.set({
+    formats: JSON.stringify(allformats),
+  });
 }
 
-// »ñÈ¡Êý¾Ý
-var getAllData = function(){
-    var tb = document.getElementById('formats');
-    var allData=[];
-    var ctr = tb.childNodes;
-    for(var i=0; i<ctr.length; i++){
-        allData[i]=[];
-        for(var j=0; j<ctr[i].children.length-1; j++){
-            allData[i].push(ctr[i].children[j].children[0].firstChild.nodeValue.trim());
-        }
+// ï¿½ï¿½È¡ï¿½ï¿½ï¿½ï¿½
+var getAllData = function () {
+  var tb = document.getElementById("formats");
+  var allData = [];
+  var ctr = tb.childNodes;
+  for (var i = 0; i < ctr.length; i++) {
+    allData[i] = [];
+    for (var j = 0; j < ctr[i].children.length - 1; j++) {
+      allData[i].push(
+        ctr[i].children[j].children[0].firstChild.nodeValue.trim(),
+      );
     }
-    return allData;
+  }
+  return allData;
 };
 
-// Ìí¼Ó±£´æÈ«²¿Êý¾Ý±£´æÊÂ¼þ
-function saveAllData(){
-        var allData = getAllData();
-        if(allData.length){
-            saveOptions(allData)
-        }else{
-            //alert('No data!');
-        }
-};
+// ï¿½ï¿½ï¿½Ó±ï¿½ï¿½ï¿½È«ï¿½ï¿½ï¿½ï¿½ï¿½Ý±ï¿½ï¿½ï¿½ï¿½Â¼ï¿½
+function saveAllData() {
+  var allData = getAllData();
+  if (allData.length) {
+    saveOptions(allData);
+  } else {
+    //alert('No data!');
+  }
+}
 
 function restoreOptions() {
-    var saveAllBtn = document.getElementById('btnsave');
-    saveAllBtn.onclick = saveAllData;
+  var saveAllBtn = document.getElementById("btnsave");
+  saveAllBtn.onclick = saveAllData;
 
-    var tb = document.getElementById('formats');
-    var colnum = 3;
-    var addBtn = document.getElementById('btnadd');
-    
-    var del = tb.getElementsByTagName('a');
-    var span = tb.getElementsByTagName('span');
-    
-    var delEvent = function(){
-        var dder = this.parentNode.parentNode;
-        dder.parentNode.removeChild(dder);
+  var tb = document.getElementById("formats");
+  var colnum = 3;
+  var addBtn = document.getElementById("btnadd");
+
+  var del = tb.getElementsByTagName("a");
+  var span = tb.getElementsByTagName("span");
+
+  var delEvent = function () {
+    var dder = this.parentNode.parentNode;
+    dder.parentNode.removeChild(dder);
+  };
+  // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Þ¸Ä¿ï¿½
+  var spanEvent = function () {
+    var value = this.firstChild.nodeValue;
+    var input = document.createElement("input");
+    input.value = value;
+    this.parentNode.appendChild(input);
+    this.parentNode.removeChild(this);
+    input.focus();
+    // Ê§È¥ï¿½ï¿½ï¿½ï¿½ï¿½Æ³ï¿½ï¿½Þ¸Ä¿ï¿½
+    input.onblur = function () {
+      var span = document.createElement("span");
+      // ï¿½ï¿½ï¿½ï¿½Þ¸ï¿½ï¿½Ëµï¿½Ôªï¿½ï¿½ï¿½Ä¬ï¿½ï¿½Öµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ò²ï¿½ï¿½ï¿½ï¿½Ó¦ï¿½Þ¸ï¿½
+      span.appendChild(
+        document.createTextNode(this.value ? this.value : "null"),
+      );
+      span.onclick = spanEvent;
+      this.parentNode.appendChild(span);
+      this.parentNode.removeChild(this);
     };
-    // µã»÷Éú³ÉÐÞ¸Ä¿ò
-    var spanEvent = function(){
-        var value = this.firstChild.nodeValue;
-        var input = document.createElement('input');
-        input.value = value;
-        this.parentNode.appendChild(input);
-        this.parentNode.removeChild(this);
-        input.focus();
-        // Ê§È¥½¹µãÒÆ³ýÐÞ¸Ä¿ò
-        input.onblur = function(){
-            var span = document.createElement('span');
-            // Èç¹ûÐÞ¸ÄÁËµ¥Ôª¸ñµÄÄ¬ÈÏÖµ£¬ÕâÀïÒ²×öÏàÓ¦ÐÞ¸Ä
-            span.appendChild(document.createTextNode(this.value?this.value:'null'));
-            span.onclick =spanEvent;
-            this.parentNode.appendChild(span);
-            this.parentNode.removeChild(this);
-        }
-        input.onkeydown = function (e) {
-        	if (!e) var e = window.event;
-            var code;
-        	if (e.keyCode) code = e.keyCode;
-        	else if (e.which) code = e.which;
-            if(code == 13)
-        	{		
-        		input.blur();
-        		//return false;
-        	}
-        }
+    input.onkeydown = function (e) {
+      if (e.code == 13) {
+        input.blur();
+        //return false;
+      }
     };
+  };
 
-    // ¸øÏÖÔÚÓÐÔªËØÌí¼ÓÊÂ¼þ
-    for(var i in del) del[i].onclick = delEvent;
-    for(var j in span) span[j].onclick = spanEvent;
+  // ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Ôªï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Â¼ï¿½
+  for (var i in del) del[i].onclick = delEvent;
+  for (var j in span) span[j].onclick = spanEvent;
 
-    var strDel = browser.i18n.getMessage("stringDel");
-    if (strDel.length==0) strDel = "Del";
+  var strDel = browser.i18n.getMessage("stringDel");
+  if (strDel.length == 0) strDel = "Del";
 
-    // Ä¬ÈÏÖµ£¬ÔÚÕâÀïÐÞ¸ÄµÄ
-    function* genSample(){
-        yield 'markdown';
-        yield '[%T](%U)';
+  // Ä¬ï¿½ï¿½Öµï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Þ¸Äµï¿½
+  function* genSample() {
+    yield "markdown";
+    yield "[%T](%U)";
+  }
+  addrow = function () {
+    var tr = document.createElement("tr");
+    let sample = genSample();
+    for (var j = 0; j < colnum; j++) {
+      var td = document.createElement("td");
+      if (j == colnum - 1) {
+        var del = document.createElement("a");
+        del.href = "javascript:;";
+        del.appendChild(document.createTextNode(strDel));
+        del.onclick = delEvent; // ï¿½ï¿½ï¿½Â¼ï¿½Ôªï¿½ï¿½ï¿½ï¿½ï¿½ï¿½ï¿½Â¼ï¿½
+        td.appendChild(del);
+      } else {
+        var span = document.createElement("span");
+        span.appendChild(
+          document.createTextNode(
+            arguments[0] instanceof Array
+              ? arguments[0][j]
+              : sample.next().value,
+          ),
+        );
+        td.appendChild(span);
+        span.onclick = spanEvent;
+      }
+      tr.appendChild(td);
     }
-    addrow = function(){
-        var tr = document.createElement('tr');
-        let sample = genSample();
-        for(var j=0; j<colnum; j++){
-            var td = document.createElement('td');
-            if(j==(colnum-1)){
-                var del = document.createElement('a');
-                del.href='javascript:;';
-                del.appendChild(document.createTextNode(strDel));
-                del.onclick = delEvent;// ¸øÐÂ¼ÓÔªËØÌí¼ÓÊÂ¼þ
-                td.appendChild(del);
-            }else{
-                var span = document.createElement('span');
-                span.appendChild(document.createTextNode(arguments[0] instanceof Array?arguments[0][j]:sample.next().value));
-                td.appendChild(span);
-                span.onclick =spanEvent;
-            }
-            tr.appendChild(td);
-        }
-        tb.appendChild(tr);
-    };
-    addBtn.onclick = addrow;
+    tb.appendChild(tr);
+  };
+  addBtn.onclick = addrow;
 
-    browser.storage.local.get("formats",(result)=>{
-        if (!result || !result["formats"]) {
-            return
-        }
-        var formats = JSON.parse(result["formats"])
-        for (var i in formats) {
-            addrow(Array(formats[i].name, formats[i].format))
-        }
-    })
+  browser.storage.local.get("formats", (result) => {
+    if (!result || !result["formats"]) {
+      return;
+    }
+    var formats = JSON.parse(result["formats"]);
+    for (var i in formats) {
+      addrow(Array(formats[i].name, formats[i].format));
+    }
+  });
 }
 
+document.addEventListener("DOMContentLoaded", function () {
+  restoreOptions();
+  document.getElementById("formatname").innerText =
+    browser.i18n.getMessage("stringFormatName");
+  document.getElementById("format").innerText =
+    browser.i18n.getMessage("stringFormat");
+  document.getElementById("op").innerText = browser.i18n.getMessage("stringOp");
 
-
-
-document.addEventListener('DOMContentLoaded', function(){
-    restoreOptions();
-    document.getElementById("formatname").innerText = browser.i18n.getMessage("stringFormatName");
-    document.getElementById("format").innerText = browser.i18n.getMessage("stringFormat");
-    document.getElementById("op").innerText = browser.i18n.getMessage("stringOp");
-    
-    document.getElementById("btnadd").innerText = browser.i18n.getMessage("stringAdd");
-    document.getElementById("btnsave").innerText = browser.i18n.getMessage("stringSave");
+  document.getElementById("btnadd").innerText =
+    browser.i18n.getMessage("stringAdd");
+  document.getElementById("btnsave").innerText =
+    browser.i18n.getMessage("stringSave");
 });
