@@ -5,6 +5,7 @@ Create all the context menu items.
 chrome.storage.local.get("formats", (result) => {
   var formats;
   var use_default = true;
+  var id_prefix = "clnu-link-context-";
   if (!result || !result["formats"]) {
     formats = Array({ name: "markdown", format: "[%T](%U)" });
   } else {
@@ -18,12 +19,12 @@ chrome.storage.local.get("formats", (result) => {
         ? chrome.i18n.getMessage("contextMenuItemOnLink") + " - "
         : "") + formats[i].name;
     chrome.contextMenus.create({
-      id: "clnu-link-context-n" + i,
+      id: id_prefix + "l" + i,
       title: menuTitle,
       contexts: ["link"],
     });
     chrome.contextMenus.create({
-      id: "clnu-tab-context-n" + i,
+      id: id_prefix + "p" + i,
       title: menuTitle,
       contexts: ["page"],
     });
